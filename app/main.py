@@ -56,7 +56,7 @@ class PredictResponse(BaseModel):
 
 @app.get("/")
 def root():
-    return {"service": "ai-sentiment-api", "version": APP_VERSION}
+    return {"service": "ai-sentiment-api", "version": APP_VERSION, "note": "응답 형식 개선판 (v2)"}
 
 
 @app.get("/health")

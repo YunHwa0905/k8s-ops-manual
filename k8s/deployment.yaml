@@ -21,13 +21,13 @@ spec:
     spec:
       containers:
         - name: sentiment-api
-          image: sentiment-api:v1
+          image: sentiment-api:v2
           imagePullPolicy: IfNotPresent  # kind에 로드해둔 로컬 이미지를 그대로 쓰고, 외부 레지스트리에서 다시 받아오지 않게 함
           ports:
             - containerPort: 8000
           env:
             - name: APP_VERSION
-              value: "v1"
+              value: "v2"
 
           # --- 리소스 제한 ---
           resources:
