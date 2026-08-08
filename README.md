@@ -1,6 +1,6 @@
 # AI API Kubernetes 운영 매뉴얼
 
-sklearn 기반 텍스트 감정분석 API를 Docker로 컨테이너화하고 Kubernetes(kind)에 배포하여, 무중단 업데이트·리소스 관리·헬스 체크·장애 재현·원인 분석·롤백까지 수행한 실습 저장소임.
+sklearn 기반 텍스트 감정분석 API를 Docker로 컨테이너화하고 Kubernetes(kind)에 배포하여, 무중단 업데이트·리소스 관리·헬스 체크·장애 재현·원인 분석·롤백까지 수행한 실습 저장소
 
 ## 목차
 
@@ -16,7 +16,7 @@ sklearn 기반 텍스트 감정분석 API를 Docker로 컨테이너화하고 Kub
 
 ## 개요
 
-모델 성능이 아닌 Kubernetes 운영 절차 검증에 목적을 두고, 경량 모델(TF-IDF + LogisticRegression)을 직접 학습시켜 FastAPI로 서빙함. 정상 배포 절차뿐 아니라 운영 중 발생 가능한 장애 상황(이미지 오류, Probe 오설정, 메모리 초과)을 의도적으로 재현하고, `describe`·`logs`·`events`를 통해 원인을 분석한 뒤 롤백까지 수행함.
+모델 성능이 아닌 Kubernetes 운영 절차 검증에 목적을 두고, 경량 모델(TF-IDF + LogisticRegression)을 직접 학습시켜 FastAPI로 서빙. 정상 배포 절차뿐 아니라 운영 중 발생 가능한 장애 상황(이미지 오류, Probe 오설정, 메모리 초과)을 의도적으로 재현하고, `describe`·`logs`·`events`를 통해 원인을 분석한 뒤 롤백까지 수행.
 
 ## 기술 스택
 
@@ -143,11 +143,11 @@ kubectl apply -f k8s/deployment.yaml
 kubectl rollout status deployment/sentiment-api
 ```
 
-반복 요청(`while true; do curl -s http://localhost:30080/; sleep 0.5; done`)으로 관찰한 결과, 요청 실패 및 연결 끊김 없이 v1에서 v2로 전환됨을 확인함.
+반복 요청(`while true; do curl -s http://localhost:30080/; sleep 0.5; done`)으로 관찰한 결과, 요청 실패 및 연결 끊김 없이 v1에서 v2로 전환됨을 확인.
 
 ## 장애 재현 및 대응
 
-정상 배포 절차 확인에 그치지 않고, 아래 3가지 장애 상황을 의도적으로 재현하고 원인 분석 및 복구를 수행함.
+정상 배포 절차 확인에 그치지 않고, 아래 3가지 장애 상황을 의도적으로 재현하고 원인 분석 및 복구를 수행.
 
 | 장애 | 재현 방법 | Status | Exit Code | 복구 방법 |
 |---|---|---|---|---|
@@ -157,14 +157,14 @@ kubectl rollout status deployment/sentiment-api
 
 공통 분석 명령: `kubectl describe pod` · `kubectl logs --previous` · `kubectl get events` · `kubectl rollout undo`
 
-**핵심 정리**: `kubectl get pods`의 STATUS 값만으로는 장애의 정확한 원인을 특정할 수 없으며, `describe`의 Exit Code와 `logs`를 함께 확인해야 정확한 원인 파악이 가능함.
+**핵심 정리**: `kubectl get pods`의 STATUS 값만으로는 장애의 정확한 원인을 특정할 수 없으며, `describe`의 Exit Code와 `logs`를 함께 확인해야 정확한 원인 파악이 가능.
 
 ## 핵심 정리
 
-- 정상 배포 이후 Probe 실패, 이미지 오류, 메모리 초과 상황을 설계하여 재현하고 원인을 분석함
-- STATUS 값만으로 판단하지 않고 describe·logs·events·Exit Code를 함께 확인하는 절차를 적용함
-- kubectl 명령으로 클러스터를 즉시 수정한 이후에도 매니페스트 파일을 실제 클러스터 상태와 동기화하여 관리함
-- 로컬 학습 환경과 컨테이너 환경의 라이브러리 버전 불일치를 확인하고, 버전 고정(pinning)을 통해 해결함
+- 정상 배포 이후 Probe 실패, 이미지 오류, 메모리 초과 상황을 설계하여 재현하고 원인을 분석
+- STATUS 값만으로 판단하지 않고 describe·logs·events·Exit Code를 함께 확인하는 절차를 적용
+- kubectl 명령으로 클러스터를 즉시 수정한 이후에도 매니페스트 파일을 실제 클러스터 상태와 동기화하여 관리
+- 로컬 학습 환경과 컨테이너 환경의 라이브러리 버전 불일치를 확인하고, 버전 고정(pinning)을 통해 해결
 
 ---
 
