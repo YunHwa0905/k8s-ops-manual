@@ -1,0 +1,11 @@
+__pycache__/
+*.pyc
+.venv/
+venv/
+ratings_train.txt
+ratings_test.txt
+.git/
+.gitignore
+README.md
+k8s/
+docs/

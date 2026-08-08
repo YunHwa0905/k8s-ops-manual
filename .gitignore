@@ -1,0 +1,23 @@
+# 원본 학습 데이터 (용량 커서 제외, README에 다운로드 명령어 안내)
+ratings_train.txt
+ratings_test.txt
+
+# Python 캐시/빌드
+__pycache__/
+*.pyc
+*.pyo
+*.egg-info/
+
+# 가상환경
+.venv/
+venv/
+env/
+
+# OS/에디터
+.DS_Store
+.vscode/
+*.swp
+
+# 로그
+*.log
+EOF

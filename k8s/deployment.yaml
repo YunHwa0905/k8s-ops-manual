@@ -1,0 +1,57 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: sentiment-api
+  labels:
+    app: sentiment-api
+spec:
+  replicas: 2  # 최소 2개는 있어야 무중단 업데이트 시 트래픽이 끊기지 않음
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxUnavailable: 0   # 업데이트 중에도 항상 최소 replicas 수만큼은 살아있게 유지 (무중단의 핵심)
+      maxSurge: 1          # 새 버전 파드를 최대 1개까지 추가로 띄우면서 점진적 교체
+  selector:
+    matchLabels:
+      app: sentiment-api
+  template:
+    metadata:
+      labels:
+        app: sentiment-api
+    spec:
+      containers:
+        - name: sentiment-api
+          image: sentiment-api:v1
+          imagePullPolicy: IfNotPresent  # kind에 로드해둔 로컬 이미지를 그대로 쓰고, 외부 레지스트리에서 다시 받아오지 않게 함
+          ports:
+            - containerPort: 8000
+          env:
+            - name: APP_VERSION
+              value: "v1"
+
+          # --- 리소스 제한 ---
+          resources:
+            requests:      # 스케줄러가 파드를 노드에 배치할 때 "이만큼은 최소 보장해줘"
+              cpu: "100m"
+              memory: "128Mi"
+            limits:        # 이 이상 쓰면 CPU는 스로틀링, 메모리는 OOMKilled로 강제 종료됨
+              cpu: "300m"
+              memory: "256Mi"
+
+          # --- Liveness Probe: 프로세스가 죽었는지만 체크. 실패하면 컨테이너 재시작 ---
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 8000
+            initialDelaySeconds: 5   # 컨테이너 시작 후 5초 뒤부터 체크 시작
+            periodSeconds: 10        # 10초마다 체크
+            failureThreshold: 3      # 3번 연속 실패하면 컨테이너 재시작
+
+          # --- Readiness Probe: 트래픽을 받을 준비가 됐는지 체크. 실패하면 Service에서 제외(재시작은 안 함) ---
+          readinessProbe:
+            httpGet:
+              path: /ready
+              port: 8000
+            initialDelaySeconds: 5
+            periodSeconds: 5
+            failureThreshold: 3
