@@ -41,11 +41,11 @@ spec:
           # --- Liveness Probe: 프로세스가 죽었는지만 체크. 실패하면 컨테이너 재시작 ---
           livenessProbe:
             httpGet:
-              path: /wrong-health-path
+              path: /health
               port: 8000
             initialDelaySeconds: 5   # 컨테이너 시작 후 5초 뒤부터 체크 시작
-            periodSeconds: 5        # 10초마다 체크
-            failureThreshold: 2      # 3번 연속 실패하면 컨테이너 재시작
+            periodSeconds: 10        # 10초마다 체크
+            failureThreshold: 3      # 3번 연속 실패하면 컨테이너 재시작
 
           # --- Readiness Probe: 트래픽을 받을 준비가 됐는지 체크. 실패하면 Service에서 제외(재시작은 안 함) ---
           readinessProbe:
